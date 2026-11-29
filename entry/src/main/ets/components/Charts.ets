@@ -1,3 +1,14 @@
+/*
+ * Copyright (c) 2026 成都市一颗优雅草科技有限公司
+ * 官方网站: www.youyacao.com
+ *
+ * 作者: 成都市一颗优雅草科技有限公司
+ * 本项目参与组员: 风雪一剑，卓伊凡
+ * 卓伊凡抖音号：zhuoivan
+ * 联系邮箱: 422108995@qq.com
+ * 所属企业: 成都市一颗优雅草科技有限公司
+ * 优雅草开源QQ交流群：929353806
+ */
 // 曲线图表组件：Canvas 定时重绘，直接读取模拟引擎缓冲区
 import { LinkState } from '../model/ServoModels'
 import { SimEngine } from '../service/SimEngine'

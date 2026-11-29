@@ -1,3 +1,14 @@
+/*
+ * Copyright (c) 2026 成都市一颗优雅草科技有限公司
+ * 官方网站: www.youyacao.com
+ *
+ * 作者: 成都市一颗优雅草科技有限公司
+ * 本项目参与组员: 风雪一剑，卓伊凡
+ * 卓伊凡抖音号：zhuoivan
+ * 联系邮箱: 422108995@qq.com
+ * 所属企业: 成都市一颗优雅草科技有限公司
+ * 优雅草开源QQ交流群：929353806
+ */
 // 星闪 3 轴伺服同步模拟引擎
 // 真实设备接入后，可将本引擎替换为真实星闪数据源（保持对外接口不变）
 import { AxisSnapshot, FrameLogEntry, LinkState, LinkSummary, RunMode, SyncStats, wrapDeg } from '../model/ServoModels'
