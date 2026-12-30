@@ -73,7 +73,7 @@ struct Index {
   @State stats: SyncStats = emptyStats()
   @State summary: LinkSummary = emptySummary()
   @State logs: FrameLogEntry[] = []
-  @State elapsedMs: number = 0
+  @State elapsedText: string = '00:00'
   @State breath: number = 1
   @State currentTab: number = 0
   private tabsController: TabsController = new TabsController()
@@ -84,6 +84,7 @@ struct Index {
   private scrollerData: Scroller = new Scroller()
 
   aboutToAppear(): void {
+    this.axisSnap = this.engine.snapshots()
     this.lastTickMs = Date.now()
     this.tickerId = setInterval(() => {
       const now = Date.now()
@@ -92,15 +93,26 @@ struct Index {
       this.engine.step(dt)
       this.linkState = this.engine.getState()
       this.running = this.engine.isRunning()
-      this.elapsedMs = this.engine.getSimTimeMs()
-      this.breath = 0.5 + 0.5 * Math.sin(this.elapsedMs / 1200 * 2 * Math.PI)
+      const elapsedMs: number = this.engine.getSimTimeMs()
+      this.elapsedText = fmtTime(elapsedMs)
+      const stats: SyncStats = this.engine.stats()
+      // 未连接时只有时长在变化，清除统计后两处时长可能跨秒不同步。
+      if (!this.engine.isOnline()) {
+        if (Math.floor(stats.durationMs / 1000) !== Math.floor(this.stats.durationMs / 1000)) {
+          this.stats = stats
+        }
+        return
+      }
+      this.breath = 0.5 + 0.5 * Math.sin(elapsedMs / 1200 * 2 * Math.PI)
       this.axisSnap = this.engine.snapshots()
       this.syncErrMrad = this.engine.currentSyncErrMrad()
-      this.stats = this.engine.stats()
+      this.stats = stats
       this.summary = this.engine.linkSummary()
     }, 50)
     this.logTimerId = setInterval(() => {
-      this.logs = this.engine.logSlice()
+      if (this.engine.isOnline()) {
+        this.logs = this.engine.logSlice()
+      }
     }, 400)
   }
 
@@ -208,9 +220,13 @@ struct Index {
       const docPicker = new picker.DocumentViewPicker()
       const paths = await docPicker.save(saveOption)
       if (paths !== undefined && paths.length > 0) {
-        const file = fileIo.openSync(paths[0], fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC)
-        fileIo.writeSync(file.fd, this.engine.buildCsv())
-        fileIo.closeSync(file)
+        const csv: string = this.engine.buildCsv()
+        const file: fileIo.File = await fileIo.open(paths[0], fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.TRUNC)
+        try {
+          await fileIo.write(file.fd, csv)
+        } finally {
+          await fileIo.close(file)
+        }
         this.toast('CSV 已导出')
       }
     } catch (error) {
@@ -313,7 +329,7 @@ struct Index {
             Text('运行时长')
               .fontSize(11)
               .fontColor(COLOR_DIM)
-            Text(fmtTime(this.elapsedMs))
+            Text(this.elapsedText)
               .fontSize(11)
               .fontColor(COLOR_SUB)
               .margin({ left: 6 })
