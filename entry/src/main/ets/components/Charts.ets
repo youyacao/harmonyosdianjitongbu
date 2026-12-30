@@ -111,7 +111,9 @@ export struct FollowErrChart {
 
   aboutToAppear(): void {
     this.timerId = setInterval(() => {
-      this.redraw()
+      if (this.engine !== null && this.engine.isOnline()) {
+        this.redraw()
+      }
     }, 100)
   }
 
@@ -181,7 +183,9 @@ export struct SyncErrChart {
 
   aboutToAppear(): void {
     this.timerId = setInterval(() => {
-      this.redraw()
+      if (this.engine !== null && this.engine.isOnline()) {
+        this.redraw()
+      }
     }, 100)
   }
 
